@@ -79,15 +79,23 @@
             "const ll maxN = 1007;",
             "",
             "int n, m;",
-            "ll grid[maxN][maxN];",
+            "${1|ll,char|} grid[maxN][maxN];",
             "bool vis[maxN][maxN];",
             "vector<pair<int,int>> dxy = {{1,0}, {-1,0}, {0, 1}, {0, -1}};",
             "",
-            "bool isVald(int i, int j) {",
+            "bool isValid(int i, int j) {",
             "    return (i >= 0 && i < n && j >= 0 && j < m);",
             "}",
             "",
             "void solve() {",
+            "    cin >> n >> m;",
+            "    for(int i = 0; i < n; i++) {",
+            "        for(int j = 0; j < m; j++) {",
+            "            cin >> grid[i][j];",
+            "            vis[i][j] = false;",
+            "        }",
+            "    }",
+            "",
             "    ${0}",
             "}",
             "",
@@ -102,9 +110,9 @@
             "    return 0;",
             "}"
         ],
-        "description": "2D grid template with bounds check + direction vectors"
+        "description": "Read an n x m grid (ll or char), reset vis, bounds check, 4 directions"
     },
-    // prefix: graph — adjacency-list template that reads a tree/graph (n-1 edges)
+    // prefix: graph — adjacency-list template for a TREE (n-1 edges); use graphm for n, m
     "Graph": {
         "prefix": "graph",
         "body": [
@@ -134,7 +142,8 @@
             "        adj[u].push_back(v);",
             "        adj[v].push_back(u);",
             "    }",
-            "    ",
+            "",
+            "    ${0}",
             "}",
             "int main() {",
             "    ios_base::sync_with_stdio(false);",
@@ -147,7 +156,7 @@
             "    return 0;",
             "}"
         ],
-        "description": "Adjacency-list graph/tree template (reads n-1 edges)"
+        "description": "Tree template (reads n-1 edges)"
     },
     // prefix: bfs — standard BFS starting from a root node
     "BFS": {
@@ -157,6 +166,7 @@
             "    queue<int> q;",
             "    q.push(root);",
             "    vis[root] = true;",
+            "    len[root] = 0;",
             "",
             "    while(!q.empty()) {",
             "        int par = q.front();",
@@ -166,12 +176,13 @@
             "            if(!vis[child]) {",
             "                q.push(child);",
             "                vis[child] = true;",
+            "                len[child] = len[par] + 1;",
             "            }",
             "        }",
             "    }",
             "}"
         ],
-        "description": "Standard BFS from a root node"
+        "description": "BFS from a root node, len[] = distance in edges"
     },
     // prefix: dfs — standard recursive DFS
     "DFS": {
@@ -202,7 +213,7 @@
             "    int v;",
             "};",
             "",
-            "Diameter get_diameter() {",
+            "Diameter get_diameter(int n) {",
             "    if (n <= 1) return {0, 1, 1}; ",
             "    vector<int> dist(n + 1, 0);",
             "",
@@ -230,7 +241,7 @@
             "    return {dist[v], u, v};",
             "}"
         ],
-        "description": ""
+        "description": "Tree diameter: length and both endpoints (needs adj)"
     },
     // ============================================
     // Data Structures
@@ -255,6 +266,7 @@
             "        return res;",
             "    }",
             "",
+            "    // for min / max: change combine() and the default v in Node",
             "    Node identity() {",
             "        return Node();",
             "    }",
@@ -319,7 +331,7 @@
             "    }",
             "};"
         ],
-        "description": ""
+        "description": "Segment tree: point set, range sum (0-based)"
     },
     // PBDS
     "Policy Based Data Structure": {
@@ -338,13 +350,19 @@
             "    less_equal<T>,",
             "    rb_tree_tag,",
             "    tree_order_statistics_node_update>;",
+            "",
+            "template <typename T>",
+            "void erase_one(ordered_set<T>& os, T x) {",
+            "    auto it = os.find_by_order(os.order_of_key(x));",
+            "    if(it != os.end() && *it == x) os.erase(it);",
+            "}",
             "// Usage:",
             "// os.insert(x)        -> insert element",
-            "// os.erase(x)         -> erase element",
+            "// erase_one(os, x)    -> erase one copy of x (os.erase(x) does NOT work here)",
             "// *os.find_by_order(k) -> k-th element (0-based)",
             "// os.order_of_key(x)   -> # of elements < x"
         ],
-        "description": ""
+        "description": "Ordered multiset: k-th element, count smaller"
     },
     "Segment Tree Lazy": {
         "prefix": "seglazy",
@@ -413,7 +431,7 @@
             "    void set(int pos, ll val)        { set(0, 0, n - 1, pos, val); }",
             "};"
         ],
-        "description": ""
+        "description": "Lazy segment tree: range add, point set, range sum (0-based)"
     },
     // ============================================
     // I/O HELPERS
@@ -435,7 +453,7 @@
     "Print Any": {
         "prefix": "out",
         "body": [
-            "for(int val : ${1}) {",
+            "for(auto &val : ${1}) {",
             "    cout << val << \" \";",
             "}",
             "cout nl;"
@@ -459,9 +477,11 @@
         "prefix": "pii",
         "body": [
             "#define pii pair<ll,ll>",
-            "#define vpii vector<pii>"
+            "#define vpii vector<pii>",
+            "#define ff first",
+            "#define ss second"
         ],
-        "description": "pair<ll,ll> / vector<pii> typedefs"
+        "description": "pair<ll,ll> / vector<pii> typedefs, ff / ss"
     },
     // ============================================
     // MATH / BIT MANIPULATION
@@ -490,6 +510,7 @@
         "body": [
             "ll power(ll x, ll n) {",
             "    ll ans = 1;",
+            "    x %= MOD;",
             "    while(n) {",
             "        if(n & 1) {",
             "            ans = (ans * x) % MOD;",
@@ -508,7 +529,7 @@
         "prefix": "ncr",
         "body": [
             "const int MOD = 1e9 + 7;",
-            "const int N = 1e5 + 5;",
+            "const int N = 2e5 + 5;",
             "",
             "ll fact[N], inv_fact[N];",
             "",
@@ -537,24 +558,25 @@
             "}",
             "",
             "ll ncr(int n, int r) {",
-            "    if(r > n) return 0;",
+            "    if(r < 0 || r > n) return 0;",
             "",
             "    return fact[n] * inv_fact[r] % MOD * inv_fact[n-r] % MOD;",
             "}",
             "",
             "ll npr(int n, int r) {",
-            "    if(r > n) return 0;",
+            "    if(r < 0 || r > n) return 0;",
             "",
             "    return fact[n] * inv_fact[n-r] % MOD;",
             "}"
         ],
-        "description": ""
+        "description": "nCr and nPr mod 1e9+7, call precompute() once in main"
     },
     "Coordinate Compression": {
         "prefix": "coordinate",
         "body": [
             "vector<ll> u(v);",
             "sort(u.begin(), u.end());",
+            "u.erase(unique(u.begin(), u.end()), u.end());",
             "vector<ll> idx(n);",
             "",
             "auto gid = [&] (ll val) {",
@@ -564,6 +586,395 @@
             "    idx[i] = gid(v[i]);",
             "}"
         ],
-        "description": ""
+        "description": "Compress v (from vin) to 0..u.size()-1"
     },
+    // ============================================
+    // ADDED FOR THE TEAM
+    // ============================================
+    // prefix: graphm — general graph with n nodes, m edges
+    "Graph N M": {
+        "prefix": "graphm",
+        "body": [
+            "#include<bits/stdc++.h>",
+            "using namespace std;",
+            "",
+            "#define ll long long",
+            "#define nl << '\\n'",
+            "const int maxN = 2 * 1e5 + 7;",
+            "vector<int> adj[maxN];",
+            "ll len[maxN];",
+            "bool vis[maxN];",
+            "",
+            "void solve() {",
+            "    int n, m;",
+            "    cin >> n >> m;",
+            "    for(int i = 0; i <= n; i++) {",
+            "        adj[i].clear();",
+            "        vis[i] = false;",
+            "        len[i] = 0;",
+            "    }",
+            "",
+            "    for(int i = 0; i < m; i++) {",
+            "        int u, v;",
+            "        cin >> u >> v;",
+            "        adj[u].push_back(v);",
+            "        adj[v].push_back(u); // remove for a directed graph",
+            "    }",
+            "",
+            "    ${0}",
+            "}",
+            "int main() {",
+            "    ios_base::sync_with_stdio(false);",
+            "    cin.tie(NULL);",
+            "",
+            "    int t;",
+            "    cin >> t;",
+            "    while(t--) solve();",
+            "",
+            "    return 0;",
+            "}"
+        ],
+        "description": "General graph template (reads n, m)"
+    },
+    // prefix: wgraph — weighted graph, use with dij
+    "Weighted Graph": {
+        "prefix": "wgraph",
+        "body": [
+            "#include<bits/stdc++.h>",
+            "using namespace std;",
+            "",
+            "#define ll long long",
+            "#define nl << '\\n'",
+            "const int maxN = 2 * 1e5 + 7;",
+            "vector<pair<int,ll>> adj[maxN];",
+            "",
+            "void solve() {",
+            "    int n, m;",
+            "    cin >> n >> m;",
+            "    for(int i = 0; i <= n; i++) adj[i].clear();",
+            "",
+            "    for(int i = 0; i < m; i++) {",
+            "        int u, v;",
+            "        ll w;",
+            "        cin >> u >> v >> w;",
+            "        adj[u].push_back({v, w});",
+            "        adj[v].push_back({u, w}); // remove for a directed graph",
+            "    }",
+            "",
+            "    ${0}",
+            "}",
+            "int main() {",
+            "    ios_base::sync_with_stdio(false);",
+            "    cin.tie(NULL);",
+            "",
+            "    int t;",
+            "    cin >> t;",
+            "    while(t--) solve();",
+            "",
+            "    return 0;",
+            "}"
+        ],
+        "description": "Weighted graph template (reads n, m, then u v w)"
+    },
+    // prefix: dij — Dijkstra, needs wgraph
+    "Dijkstra": {
+        "prefix": "dij",
+        "body": [
+            "const ll INF = 4e18;",
+            "",
+            "vector<ll> dijkstra(int src, int n) {",
+            "    vector<ll> dist(n + 1, INF);",
+            "    priority_queue<pair<ll,int>, vector<pair<ll,int>>, greater<pair<ll,int>>> pq;",
+            "    dist[src] = 0;",
+            "    pq.push({0, src});",
+            "",
+            "    while(!pq.empty()) {",
+            "        auto [d, node] = pq.top();",
+            "        pq.pop();",
+            "        if(d > dist[node]) continue;",
+            "",
+            "        for(auto [child, w] : adj[node]) {",
+            "            if(d + w < dist[child]) {",
+            "                dist[child] = d + w;",
+            "                pq.push({dist[child], child});",
+            "            }",
+            "        }",
+            "    }",
+            "    return dist; // INF = unreachable",
+            "}"
+        ],
+        "description": "Shortest paths, weights >= 0 (needs wgraph)"
+    },
+    // prefix: topo — topological sort, needs graphm with directed edges
+    "Topological Sort": {
+        "prefix": "topo",
+        "body": [
+            "vector<int> topo(int n) {",
+            "    vector<int> in(n + 1, 0), order;",
+            "    for(int i = 1; i <= n; i++) {",
+            "        for(int child : adj[i]) in[child]++;",
+            "    }",
+            "",
+            "    queue<int> q;",
+            "    for(int i = 1; i <= n; i++) {",
+            "        if(in[i] == 0) q.push(i);",
+            "    }",
+            "",
+            "    while(!q.empty()) {",
+            "        int node = q.front();",
+            "        q.pop();",
+            "        order.push_back(node);",
+            "        for(int child : adj[node]) {",
+            "            if(--in[child] == 0) q.push(child);",
+            "        }",
+            "    }",
+            "    return order; // order.size() < n means there is a cycle",
+            "}"
+        ],
+        "description": "Topological order (needs graphm, directed)"
+    },
+    // prefix: bip — bipartite check / 2-coloring, needs graphm
+    "Bipartite": {
+        "prefix": "bip",
+        "body": [
+            "vector<int> col;",
+            "",
+            "bool bipartite(int n) {",
+            "    col.assign(n + 1, -1);",
+            "    for(int i = 1; i <= n; i++) {",
+            "        if(col[i] != -1) continue;",
+            "        queue<int> q;",
+            "        q.push(i);",
+            "        col[i] = 0;",
+            "",
+            "        while(!q.empty()) {",
+            "            int node = q.front();",
+            "            q.pop();",
+            "            for(int child : adj[node]) {",
+            "                if(col[child] == -1) {",
+            "                    col[child] = 1 - col[node];",
+            "                    q.push(child);",
+            "                }",
+            "                else if(col[child] == col[node]) return false;",
+            "            }",
+            "        }",
+            "    }",
+            "    return true;",
+            "}"
+        ],
+        "description": "2-color the graph, false if impossible (needs graphm)"
+    },
+    // prefix: gbfs — BFS on a grid, needs grid
+    "Grid BFS": {
+        "prefix": "gbfs",
+        "body": [
+            "vector<vector<int>> gbfs(int si, int sj) {",
+            "    vector<vector<int>> dist(n, vector<int>(m, -1));",
+            "    queue<pair<int,int>> q;",
+            "    q.push({si, sj});",
+            "    dist[si][sj] = 0;",
+            "",
+            "    while(!q.empty()) {",
+            "        auto [i, j] = q.front();",
+            "        q.pop();",
+            "        for(auto [dx, dy] : dxy) {",
+            "            int x = i + dx, y = j + dy;",
+            "            if(!isValid(x, y) || dist[x][y] != -1) continue;",
+            "            if(${1:grid[x][y] == '#'}) continue; // wall",
+            "            dist[x][y] = dist[i][j] + 1;",
+            "            q.push({x, y});",
+            "        }",
+            "    }",
+            "    return dist;",
+            "}"
+        ],
+        "description": "Grid BFS distances, -1 = unreachable (needs grid)"
+    },
+    // prefix: dsu — disjoint set union
+    "DSU": {
+        "prefix": "dsu",
+        "body": [
+            "struct DSU {",
+            "    vector<int> p, sz;",
+            "    int comps;",
+            "",
+            "    DSU(int n) : p(n + 1), sz(n + 1, 1), comps(n) {",
+            "        iota(p.begin(), p.end(), 0);",
+            "    }",
+            "",
+            "    int find(int x) {",
+            "        return p[x] == x ? x : p[x] = find(p[x]);",
+            "    }",
+            "",
+            "    bool unite(int a, int b) {",
+            "        a = find(a);",
+            "        b = find(b);",
+            "        if(a == b) return false;",
+            "        if(sz[a] < sz[b]) swap(a, b);",
+            "        p[b] = a;",
+            "        sz[a] += sz[b];",
+            "        comps--;",
+            "        return true;",
+            "    }",
+            "};"
+        ],
+        "description": "Disjoint set union with sizes"
+    },
+    // prefix: knap — 0/1 knapsack
+    "Knapsack": {
+        "prefix": "knap",
+        "body": [
+            "int n, W;",
+            "cin >> n >> W;",
+            "vector<ll> dp(W + 1, 0);",
+            "for(int i = 0; i < n; i++) {",
+            "    int wt;",
+            "    ll val;",
+            "    cin >> wt >> val;",
+            "    // go upward instead if items can be reused",
+            "    for(int w = W; w >= wt; w--) {",
+            "        dp[w] = max(dp[w], dp[w - wt] + val);",
+            "    }",
+            "}"
+        ],
+        "description": "0/1 knapsack: read n, W, items; answer dp[W]"
+    },
+    // prefix: lis — longest increasing subsequence of v
+    "LIS": {
+        "prefix": "lis",
+        "body": [
+            "vector<ll> lis;",
+            "for(ll x : v) {",
+            "    auto it = lower_bound(lis.begin(), lis.end(), x); // upper_bound for non-decreasing",
+            "    if(it == lis.end()) lis.push_back(x);",
+            "    else *it = x;",
+            "}",
+            "// length = lis.size()"
+        ],
+        "description": "LIS length of v in O(n log n)"
+    },
+    // prefix: pre — prefix sums of v
+    "Prefix Sum": {
+        "prefix": "pre",
+        "body": [
+            "vector<ll> pre(n + 1, 0);",
+            "for(int i = 0; i < n; i++) pre[i + 1] = pre[i] + v[i];",
+            "// sum of v[l..r] (0-based) = pre[r + 1] - pre[l]"
+        ],
+        "description": "Prefix sums of v (from vin)"
+    },
+    // prefix: bs — binary search on the answer
+    "Binary Search Answer": {
+        "prefix": "bs",
+        "body": [
+            "auto ok = [&](ll x) -> bool {",
+            "    ${0}",
+            "};",
+            "",
+            "ll lo = ${1:0}, hi = ${2:1e9}; // ok(hi) must be true",
+            "while(lo < hi) {",
+            "    ll mid = lo + (hi - lo) / 2;",
+            "    if(ok(mid)) hi = mid;",
+            "    else lo = mid + 1;",
+            "}",
+            "// answer = lo"
+        ],
+        "description": "Smallest x with ok(x) true"
+    },
+    // prefix: mod — MOD constant for pwr (ncr already has its own)
+    "MOD": {
+        "prefix": "mod",
+        "body": [
+            "const int MOD = ${1|1e9 + 7,998244353|};"
+        ],
+        "description": "const int MOD = 1e9 + 7"
+    },
+    // prefix: spf — sieve + fast factorization
+    "SPF Sieve": {
+        "prefix": "spf",
+        "body": [
+            "const int MX = 1e6 + 5;",
+            "int spf[MX];",
+            "",
+            "void sieve() {",
+            "    for(int i = 2; i < MX; i++) {",
+            "        if(spf[i]) continue;",
+            "        for(int j = i; j < MX; j += i) {",
+            "            if(!spf[j]) spf[j] = i;",
+            "        }",
+            "    }",
+            "}",
+            "",
+            "vector<pair<int,int>> factorize(int x) {",
+            "    vector<pair<int,int>> res; // {prime, power}",
+            "    while(x > 1) {",
+            "        int p = spf[x], c = 0;",
+            "        while(x % p == 0) {",
+            "            x /= p;",
+            "            c++;",
+            "        }",
+            "        res.push_back({p, c});",
+            "    }",
+            "    return res;",
+            "}"
+        ],
+        "description": "Smallest prime factor sieve, call sieve() once in main"
+    },
+    // prefix: divs — all divisors
+    "Divisors": {
+        "prefix": "divs",
+        "body": [
+            "vector<ll> divisors(ll x) {",
+            "    vector<ll> res;",
+            "    for(ll i = 1; i * i <= x; i++) {",
+            "        if(x % i == 0) {",
+            "            res.push_back(i);",
+            "            if(i != x / i) res.push_back(x / i);",
+            "        }",
+            "    }",
+            "    sort(res.begin(), res.end());",
+            "    return res;",
+            "}"
+        ],
+        "description": "Sorted divisors of x in O(sqrt x)"
+    },
+    // prefix: dbg — debug print, active only with -DLOCAL
+    "Debug": {
+        "prefix": "dbg",
+        "body": [
+            "#ifdef LOCAL",
+            "#define dbg(x) cerr << #x << \" = \" << (x) << endl",
+            "#else",
+            "#define dbg(x)",
+            "#endif"
+        ],
+        "description": "dbg(x) prints only when compiled with -DLOCAL"
+    },
+    // prefix: gen — random test generator for stress testing
+    "Generator": {
+        "prefix": "gen",
+        "body": [
+            "#include<bits/stdc++.h>",
+            "using namespace std;",
+            "",
+            "#define ll long long",
+            "",
+            "mt19937_64 rng;",
+            "ll rnd(ll l, ll r) {",
+            "    return uniform_int_distribution<ll>(l, r)(rng);",
+            "}",
+            "",
+            "int main(int argc, char* argv[]) {",
+            "    rng.seed(atoi(argv[1]));",
+            "",
+            "    int n = rnd(1, 6);",
+            "    cout << 1 << '\\n' << n << '\\n';",
+            "    for(int i = 0; i < n; i++) cout << rnd(1, 10) << \" \";",
+            "    cout << '\\n';",
+            "    ${0}",
+            "    return 0;",
+            "}"
+        ],
+        "description": "Random test generator (seed from command line)"
+    }
 }
